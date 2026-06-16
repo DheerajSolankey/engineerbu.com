@@ -1,11 +1,116 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { subjects } from "@/data/subjects";
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import SubjectCard from "@/components/SubjectCard.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const totalSubjects = subjects.reduce((acc: number, y: any) => acc + y.subjects.length, 0);
+const totalVideos = subjects.reduce(
+  (acc: number, y: any) => acc + y.subjects.reduce((a: number, s: any) => a + s.videos.length, 0),
+  0
+);
+
+const featuredSubjects = subjects
+  .slice(2, 4)
+  .flatMap((y: any) =>
+    y.subjects
+      .filter((s: any) => s.videos.length >= 2)
+      .slice(0, 3)
+      .map((s: any) => ({ ...s, year: y.year, semester: y.semester }))
+  );
 ---
 
 <Layout>
-	<Welcome />
+  <Hero />
+
+  <section class="max-w-6xl mx-auto px-6 py-16">
+    <div class="flex items-center gap-8 mb-12 justify-center">
+      <div class="text-center">
+        <p class="text-3xl font-semibold text-ink">{totalSubjects}</p>
+        <p class="text-sm text-muted mt-1">Subjects</p>
+      </div>
+      <div class="w-px h-10 bg-hairline"></div>
+      <div class="text-center">
+        <p class="text-3xl font-semibold text-ink">{totalVideos}+</p>
+        <p class="text-sm text-muted mt-1">Video Lectures</p>
+      </div>
+      <div class="w-px h-10 bg-hairline"></div>
+      <div class="text-center">
+        <p class="text-3xl font-semibold text-ink">4</p>
+        <p class="text-sm text-muted mt-1">Years</p>
+      </div>
+      <div class="w-px h-10 bg-hairline"></div>
+      <div class="text-center">
+        <p class="text-3xl font-semibold text-ink">8</p>
+        <p class="text-sm text-muted mt-1">Semesters</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-6 pb-20">
+    <div class="mb-8">
+      <h2 class="text-2xl font-semibold text-ink tracking-tight">Browse by Year</h2>
+      <p class="text-body mt-1">Select your year to see semester-wise subjects</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+      {[1, 2, 3, 4].map((year) => {
+        const yearData = subjects.find((y: any) => y.year === year);
+        const semesters = yearData ? [...new Set(yearData.subjects.map((s: any) => s.semester))].length : 0;
+        const yearSubjects = yearData ? yearData.subjects.length : 0;
+        return (
+          <a
+            href={`/notes/${year}`}
+            class="group block bg-canvas rounded-xl border border-hairline p-6 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+          >
+            <div class="w-12 h-12 rounded-lg bg-canvas-soft-2 flex items-center justify-center mb-4">
+              <span class="font-mono text-lg font-semibold text-ink">{year}</span>
+            </div>
+            <h3 class="text-base font-semibold text-ink mb-1 group-hover:text-link transition-colors">Year {year}</h3>
+            <p class="text-sm text-body">{yearSubjects} subjects &middot; {semesters} semesters</p>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="bg-canvas border-y border-hairline">
+    <div class="max-w-6xl mx-auto px-6 py-20">
+      <div class="mb-10">
+        <h2 class="text-2xl font-semibold text-ink tracking-tight">Popular Subjects</h2>
+        <p class="text-body mt-1">Core electronics subjects with video lectures</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {featuredSubjects.map((subject: any) => (
+          <SubjectCard
+            name={subject.name}
+            code={subject.code}
+            description={subject.description}
+            category={subject.category}
+            videoCount={subject.videos.length}
+            href={`/notes/${subject.year}/${subject.semester}/${subject.id}`}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-6 py-20">
+    <div class="bg-ink rounded-2xl p-8 md:p-12 text-center">
+      <h2 class="text-2xl md:text-3xl font-semibold text-canvas tracking-tight mb-3">
+        Ready to start learning?
+      </h2>
+      <p class="text-sm text-canvas/60 mb-6 max-w-lg mx-auto">
+        Access complete notes and video lectures organized by your B.Tech curriculum.
+      </p>
+      <a
+        href="/notes"
+        class="inline-flex items-center gap-2 px-6 py-3 bg-canvas text-ink rounded-full text-sm font-medium hover:bg-canvas/90 transition-colors"
+      >
+        Explore All Notes
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+  </section>
 </Layout>

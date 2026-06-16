@@ -1,0 +1,151 @@
+---
+import { subjects } from "@/data/subjects";
+import Layout from "@/layouts/Layout.astro";
+import VideoEmbed from "@/components/VideoEmbed.astro";
+
+export function getStaticPaths() {
+  const paths: Array<{ params: { year: string; semester: string; subject: string } }> = [];
+  for (const group of subjects) {
+    for (const sub of group.subjects) {
+      paths.push({
+        params: {
+          year: group.year.toString(),
+          semester: group.semester.toString(),
+          subject: sub.id,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { year, semester, subject } = Astro.params;
+const yearNum = parseInt(year || "1");
+const semNum = parseInt(semester || "1");
+
+const semGroup = subjects.find((g: any) => g.year === yearNum && g.semester === semNum);
+
+if (!semGroup) {
+  return Astro.redirect("/notes");
+}
+
+const subjectData = semGroup.subjects.find((s: any) => s.id === subject);
+
+if (!subjectData) {
+  return Astro.redirect(`/notes/${yearNum}/${semNum}`);
+}
+
+const categoryColors: Record<string, string> = {
+  electronics: "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  communication: "bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+  mathematics: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  science: "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300",
+  programming: "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+  humanities: "bg-pink-50 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
+  design: "bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+  practical: "bg-gray-50 text-gray-700 dark:bg-gray-800/30 dark:text-gray-300",
+  project: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+};
+
+const colorClass = categoryColors[subjectData.category] || categoryColors.electronics;
+
+const otherSubjects = semGroup.subjects
+  .filter((s: any) => s.id !== subject)
+  .slice(0, 3);
+---
+
+<Layout
+  title={`${subjectData.name} - EngineerBU`}
+  description={`${subjectData.description} Notes and video lectures for Electronics B.Tech students.`}
+>
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <nav class="flex items-center gap-2 text-sm text-muted mb-8 flex-wrap">
+      <a href="/notes" class="hover:text-ink transition-colors">Notes</a>
+      <span>/</span>
+      <a href={`/notes/${yearNum}`} class="hover:text-ink transition-colors">Year {yearNum}</a>
+      <span>/</span>
+      <a href={`/notes/${yearNum}/${semNum}`} class="hover:text-ink transition-colors">Sem {semNum}</a>
+      <span>/</span>
+      <span class="text-ink">{subjectData.name}</span>
+    </nav>
+
+    <div class="mb-10">
+      <div class="flex items-center gap-3 mb-4">
+        <span class:list={["inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider", colorClass]}>
+          {subjectData.code}
+        </span>
+        <span class="text-xs text-muted">Year {yearNum} &middot; Semester {semNum}</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-semibold text-ink tracking-tight mb-3">{subjectData.name}</h1>
+      <p class="text-lg text-body max-w-2xl">{subjectData.description}</p>
+    </div>
+
+    {subjectData.videos.length > 0 && (
+      <section class="mb-16">
+        <div class="flex items-center gap-2 mb-6">
+          <svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h2 class="text-xl font-semibold text-ink">Video Lectures</h2>
+          <span class="text-sm text-muted">({subjectData.videos.length})</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {subjectData.videos.map((video: any) => (
+            <VideoEmbed title={video.title} youtubeId={video.youtubeId} channel={video.channel} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mb-16">
+      <div class="bg-canvas-soft-2 rounded-xl border border-hairline p-6 md:p-8">
+        <h2 class="text-lg font-semibold text-ink mb-4">Notes & Resources</h2>
+        <p class="text-sm text-body mb-4">
+          Comprehensive notes for {subjectData.name} covering all important topics for exams.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex items-center gap-3 p-3 bg-canvas rounded-lg border border-hairline">
+            <div class="w-10 h-10 rounded-lg bg-canvas-soft-2 flex items-center justify-center">
+              <svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-ink">Lecture Notes</p>
+              <p class="text-xs text-muted">Detailed topic-wise notes</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-canvas rounded-lg border border-hairline">
+            <div class="w-10 h-10 rounded-lg bg-canvas-soft-2 flex items-center justify-center">
+              <svg class="w-5 h-5 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-ink">Previous Year Questions</p>
+              <p class="text-xs text-muted">Exam preparation materials</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {otherSubjects.length > 0 && (
+      <section>
+        <h2 class="text-lg font-semibold text-ink mb-4">Other Subjects in Semester {semNum}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {otherSubjects.map((s: any) => (
+            <a
+              href={`/notes/${yearNum}/${semNum}/${s.id}`}
+              class="group block bg-canvas rounded-lg border border-hairline p-4 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+            >
+              <span class="text-[11px] font-mono text-muted uppercase tracking-wider">{s.code}</span>
+              <h3 class="text-sm font-semibold text-ink mt-1 group-hover:text-link transition-colors">{s.name}</h3>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>

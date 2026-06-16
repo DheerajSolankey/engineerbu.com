@@ -1,0 +1,63 @@
+---
+import { subjects } from "@/data/subjects";
+import Layout from "@/layouts/Layout.astro";
+import YearNav from "@/components/YearNav.astro";
+import SemesterGrid from "@/components/SemesterGrid.astro";
+
+export function getStaticPaths() {
+  const years = [...new Set(subjects.map((y: any) => y.year))];
+  return years.map((year) => ({
+    params: { year: year.toString() },
+  }));
+}
+
+const { year } = Astro.params;
+const yearNum = parseInt(year || "1");
+
+const yearGroups = subjects.filter((y: any) => y.year === yearNum);
+
+if (yearGroups.length === 0) {
+  return Astro.redirect("/notes");
+}
+
+const yearSubjects = yearGroups.flatMap((g) => g.subjects);
+const semesters = [...new Set(yearGroups.map((g) => g.semester))].sort();
+const totalVideos = yearSubjects.reduce((a: number, s: any) => a + s.videos.length, 0);
+---
+
+<Layout
+  title={`Year ${yearNum} Notes - EngineerBU`}
+  description={`Electronics B.Tech Year ${yearNum} notes and video lectures. Semester-wise organized subjects.`}
+>
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <nav class="flex items-center gap-2 text-sm text-muted mb-8">
+      <a href="/notes" class="hover:text-ink transition-colors">Notes</a>
+      <span>/</span>
+      <span class="text-ink">Year {yearNum}</span>
+    </nav>
+
+    <div class="mb-10">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-14 h-14 rounded-xl bg-ink flex items-center justify-center">
+          <span class="font-mono text-xl font-semibold text-canvas">{yearNum}</span>
+        </div>
+        <div>
+          <h1 class="text-3xl font-semibold text-ink tracking-tight">Year {yearNum}</h1>
+          <p class="text-body">{yearSubjects.length} subjects &middot; {totalVideos} video lectures</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mb-10">
+      {[1, 2, 3, 4].map((y) => (
+        <YearNav year={y} active={y === yearNum} />
+      ))}
+    </div>
+
+    {semesters.map((sem) => {
+      const group = yearGroups.find((g) => g.semester === sem);
+      const semSubjects = group ? group.subjects : [];
+      return <SemesterGrid year={yearNum} semester={sem} subjects={semSubjects} />;
+    })}
+  </div>
+</Layout>

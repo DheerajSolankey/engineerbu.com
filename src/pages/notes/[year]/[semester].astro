@@ -1,0 +1,96 @@
+---
+import { subjects } from "@/data/subjects";
+import Layout from "@/layouts/Layout.astro";
+import YearNav from "@/components/YearNav.astro";
+
+export function getStaticPaths() {
+  const paths: Array<{ params: { year: string; semester: string } }> = [];
+  for (const group of subjects) {
+    paths.push({
+      params: { year: group.year.toString(), semester: group.semester.toString() },
+    });
+  }
+  return paths;
+}
+
+const { year, semester } = Astro.params;
+const yearNum = parseInt(year || "1");
+const semNum = parseInt(semester || "1");
+
+const yearGroups = subjects.filter((y: any) => y.year === yearNum);
+
+if (yearGroups.length === 0) {
+  return Astro.redirect("/notes");
+}
+
+const semGroup = yearGroups.find((g) => g.semester === semNum);
+const semSubjects = semGroup ? semGroup.subjects : [];
+
+if (semSubjects.length === 0) {
+  return Astro.redirect(`/notes/${yearNum}`);
+}
+---
+
+<Layout
+  title={`Year ${yearNum} Semester ${semNum} - EngineerBU`}
+  description={`Electronics B.Tech Year ${yearNum} Semester ${semNum} subjects and video lectures.`}
+>
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <nav class="flex items-center gap-2 text-sm text-muted mb-8">
+      <a href="/notes" class="hover:text-ink transition-colors">Notes</a>
+      <span>/</span>
+      <a href={`/notes/${yearNum}`} class="hover:text-ink transition-colors">Year {yearNum}</a>
+      <span>/</span>
+      <span class="text-ink">Semester {semNum}</span>
+    </nav>
+
+    <div class="mb-10">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="w-14 h-14 rounded-xl bg-ink flex items-center justify-center">
+          <span class="font-mono text-lg font-semibold text-canvas">{yearNum}.{semNum}</span>
+        </div>
+        <div>
+          <h1 class="text-3xl font-semibold text-ink tracking-tight">Semester {semNum}</h1>
+          <p class="text-body">Year {yearNum} &middot; {semSubjects.length} subjects</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mb-10">
+      {[1, 2, 3, 4].map((y) => (
+        <YearNav year={y} active={y === yearNum} />
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {semSubjects.map((subject: any) => (
+        <a
+          href={`/notes/${yearNum}/${semNum}/${subject.id}`}
+          class="group block bg-canvas rounded-lg border border-hairline p-6 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+        >
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-canvas-soft-2 text-muted">
+              {subject.code}
+            </span>
+            {subject.videos.length > 0 && (
+              <span class="inline-flex items-center gap-1 text-xs text-muted">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                {subject.videos.length} videos
+              </span>
+            )}
+          </div>
+          <h3 class="text-base font-semibold text-ink mb-2 group-hover:text-link transition-colors">{subject.name}</h3>
+          <p class="text-sm text-body mb-4">{subject.description}</p>
+          <div class="flex items-center text-xs text-muted group-hover:text-link transition-colors">
+            <span>View notes & videos</span>
+            <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

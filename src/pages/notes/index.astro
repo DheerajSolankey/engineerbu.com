@@ -1,0 +1,125 @@
+---
+import { subjects } from "@/data/subjects";
+import Layout from "@/layouts/Layout.astro";
+import YearNav from "@/components/YearNav.astro";
+
+const url = new URL(Astro.request.url);
+const catFilter = url.searchParams.get("cat");
+
+const categories = [...new Set(subjects.flatMap((y: any) => y.subjects.map((s: any) => s.category)))];
+
+const categoryLabels: Record<string, string> = {
+  electronics: "Electronics",
+  communication: "Communication",
+  mathematics: "Mathematics",
+  science: "Science",
+  programming: "Programming",
+  humanities: "Humanities",
+  design: "Design",
+  practical: "Practical",
+  project: "Project",
+};
+---
+
+<Layout title="All Notes - EngineerBU" description="Browse all electronics engineering notes and video lectures organized by year and semester.">
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="mb-8">
+      <h1 class="text-3xl font-semibold text-ink tracking-tight">All Notes</h1>
+      <p class="text-body mt-1">Complete Electronics B.Tech curriculum</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-8">
+      <a
+        href="/notes"
+        class:list={[
+          "px-3 py-1.5 rounded-full text-sm transition-colors",
+          !catFilter
+            ? "bg-ink text-canvas font-medium"
+            : "bg-canvas text-body border border-hairline hover:border-hairline-strong",
+        ]}
+      >
+        All
+      </a>
+      {categories.map((cat) => (
+        <a
+          href={`/notes?cat=${cat}`}
+          class:list={[
+            "px-3 py-1.5 rounded-full text-sm transition-colors",
+            catFilter === cat
+              ? "bg-ink text-canvas font-medium"
+              : "bg-canvas text-body border border-hairline hover:border-hairline-strong",
+          ]}
+        >
+          {categoryLabels[cat] || cat}
+        </a>
+      ))}
+    </div>
+
+    <div class="mb-8 flex flex-wrap gap-3">
+      {[1, 2, 3, 4].map((year) => (
+        <YearNav year={year} />
+      ))}
+    </div>
+
+    <div class="space-y-12">
+      {[1, 2, 3, 4].map((year) => {
+        const yearData = subjects.find((y: any) => y.year === year);
+        if (!yearData) return null;
+
+        const semesters = [...new Set(yearData.subjects.map((s: any) => s.semester))].sort();
+
+        return (
+          <div>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-10 h-10 rounded-lg bg-ink flex items-center justify-center">
+                <span class="font-mono text-sm font-semibold text-canvas">{year}</span>
+              </div>
+              <div>
+                <h2 class="text-xl font-semibold text-ink">Year {year}</h2>
+                <p class="text-sm text-muted">{yearData.subjects.length} subjects</p>
+              </div>
+            </div>
+
+            {semesters.map((sem) => {
+              const semSubjects = catFilter
+                ? yearData.subjects.filter((s: any) => s.semester === sem && s.category === catFilter)
+                : yearData.subjects.filter((s: any) => s.semester === sem);
+
+              if (semSubjects.length === 0) return null;
+
+              return (
+                <div class="mb-8">
+                  <h3 class="text-sm font-mono text-muted mb-3 uppercase tracking-wider">Semester {sem}</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {semSubjects.map((subject: any) => (
+                      <a
+                        href={`/notes/${year}/${sem}/${subject.id}`}
+                        class="group block bg-canvas rounded-lg border border-hairline p-5 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+                      >
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-canvas-soft-2 text-muted">
+                            {subject.code}
+                          </span>
+                          {subject.videos.length > 0 && (
+                            <span class="inline-flex items-center gap-1 text-xs text-muted">
+                              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                              </svg>
+                              {subject.videos.length}
+                            </span>
+                          )}
+                        </div>
+                        <h3 class="text-sm font-semibold text-ink mb-1 group-hover:text-link transition-colors">{subject.name}</h3>
+                        <p class="text-xs text-body line-clamp-2">{subject.description}</p>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</Layout>

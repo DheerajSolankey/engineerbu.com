@@ -1,0 +1,54 @@
+---
+interface Props {
+  name: string;
+  code: string;
+  description: string;
+  category: string;
+  videoCount: number;
+  href: string;
+}
+
+const { name, code, description, category, videoCount, href } = Astro.props;
+
+const categoryColors: Record<string, string> = {
+  electronics: "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  communication: "bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+  mathematics: "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+  science: "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300",
+  programming: "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+  humanities: "bg-pink-50 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
+  design: "bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+  practical: "bg-gray-50 text-gray-700 dark:bg-gray-800/30 dark:text-gray-300",
+  project: "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+};
+
+const colorClass = categoryColors[category] || categoryColors.electronics;
+---
+
+<a
+  href={href}
+  class="group block bg-canvas rounded-lg border border-hairline p-5 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+>
+  <div class="flex items-start justify-between gap-3 mb-3">
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider {colorClass}">
+      {code}
+    </span>
+    {videoCount > 0 && (
+      <span class="inline-flex items-center gap-1 text-xs text-muted">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {videoCount} {videoCount === 1 ? "video" : "videos"}
+      </span>
+    )}
+  </div>
+  <h3 class="text-base font-semibold text-ink mb-1.5 group-hover:text-link transition-colors">{name}</h3>
+  <p class="text-sm text-body line-clamp-2">{description}</p>
+  <div class="mt-4 flex items-center text-xs text-muted group-hover:text-link transition-colors">
+    <span>View notes</span>
+    <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+    </svg>
+  </div>
+</a>

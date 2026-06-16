@@ -1,0 +1,53 @@
+---
+interface Props {
+  year: number;
+  semester: number;
+  subjects: Array<{
+    id: string;
+    name: string;
+    code: string;
+    description: string;
+    category: string;
+    videos: Array<{ title: string; youtubeId: string; channel: string }>;
+  }>;
+}
+
+const { year, semester, subjects } = Astro.props;
+---
+
+<div class="mb-8">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="w-10 h-10 rounded-lg bg-canvas-soft-2 flex items-center justify-center">
+      <span class="font-mono text-sm font-semibold text-ink">{year}.{semester}</span>
+    </div>
+    <div>
+      <h2 class="text-lg font-semibold text-ink">Semester {semester}</h2>
+      <p class="text-sm text-muted">{subjects.length} {subjects.length === 1 ? "subject" : "subjects"}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {subjects.map((subject) => (
+      <a
+        href={`/notes/${year}/${semester}/${subject.id}`}
+        class="group block bg-canvas rounded-lg border border-hairline p-5 hover:shadow-[0px_2px_2px_#0000000a,0px_8px_8px_-8px_#0000000a] hover:border-hairline-strong transition-all duration-200"
+      >
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider bg-canvas-soft-2 text-muted">
+            {subject.code}
+          </span>
+          {subject.videos.length > 0 && (
+            <span class="inline-flex items-center gap-1 text-xs text-muted">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              {subject.videos.length}
+            </span>
+          )}
+        </div>
+        <h3 class="text-sm font-semibold text-ink mb-1 group-hover:text-link transition-colors">{subject.name}</h3>
+        <p class="text-xs text-body line-clamp-2">{subject.description}</p>
+      </a>
+    ))}
+  </div>
+</div>
